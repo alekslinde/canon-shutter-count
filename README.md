@@ -1,5 +1,7 @@
 # canon-shutter-count
 
+[![CI](https://github.com/alekslinde/canon-shutter-count/actions/workflows/ci.yml/badge.svg)](https://github.com/alekslinde/canon-shutter-count/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 A tiny local web app that reads the shutter count of a USB-connected Canon EOS camera (developed for the Canon 50D) using [`gphoto2`](http://gphoto.org/).
 
 Single file, Python standard library only. Runs on `127.0.0.1`; nothing leaves your machine.
@@ -30,6 +32,18 @@ Some bodies don't expose the counter over USB. Alternative: install [Magic Lante
 ## How it works
 
 The app runs `gphoto2 --auto-detect` and `gphoto2 --get-config shuttercounter` and displays the result. Supported cameras are whatever libgphoto2 exposes the counter for.
+
+## Options
+
+`python3 app.py --port 9000 --no-browser`
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Camera compatibility reports are especially welcome.
+
+## Ideas
+
+- In-browser reader using WebUSB (Chrome/Edge) so it could run on GitHub Pages. Unverified; macOS `ptpcamerad` would still contend for the device.
 
 ## License
 

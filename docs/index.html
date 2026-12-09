@@ -1,0 +1,19 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>canon-shutter-count</title>
+<style>body{font:16px/1.6 system-ui;max-width:680px;margin:6vh auto;padding:0 1rem}code,pre{background:#f1f1f1;padding:.15em .4em;border-radius:4px}pre{padding:1em;overflow:auto}</style>
+<h1>canon-shutter-count</h1>
+<p>A tiny local web app that reads the shutter count of a USB-connected Canon EOS camera (built for the Canon 50D) using <a href="http://gphoto2.org/">gphoto2</a>.</p>
+<p><em>This page is documentation only: reading a camera needs <code>gphoto2</code> on your own computer, so the app runs locally.</em></p>
+<h2>Quick start</h2>
+<pre>brew install gphoto2        # or: sudo apt install gphoto2
+git clone https://github.com/alekslinde/canon-shutter-count
+cd canon-shutter-count
+python3 app.py</pre>
+<p>Your browser opens at <code>http://localhost:8050</code>. Click <b>Check shutter count</b>.</p>
+<h2>Troubleshooting</h2>
+<ul>
+<li><b>Could not claim the USB device</b> (macOS): quit Image Capture/Photos, run <code>killall PTPCamera ptpcamerad</code>, click again at once.</li>
+<li><b>No count reported:</b> some bodies don't expose it over USB; try <a href="https://magiclantern.fm/">Magic Lantern</a> (supports the 50D).</li>
+</ul>
+<p><a href="https://github.com/alekslinde/canon-shutter-count">Source on GitHub</a> · MIT license</p>
+</html>

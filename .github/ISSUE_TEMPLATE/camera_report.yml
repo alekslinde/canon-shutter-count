@@ -1,0 +1,21 @@
+name: Camera report
+description: Tell us whether your camera body works
+labels: [camera-report]
+body:
+  - type: input
+    id: camera
+    attributes: {label: Camera model, placeholder: Canon EOS 50D}
+    validations: {required: true}
+  - type: dropdown
+    id: result
+    attributes:
+      label: Result
+      options: [Shutter count shown, Camera detected but no count, Camera not detected, USB claim error]
+    validations: {required: true}
+  - type: input
+    id: os
+    attributes: {label: OS and gphoto2 version, placeholder: macOS 15, gphoto2 2.5.31}
+    validations: {required: true}
+  - type: textarea
+    id: output
+    attributes: {label: Raw output from the page or `gphoto2 --get-config shuttercounter`, render: text}

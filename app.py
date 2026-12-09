@@ -4,10 +4,11 @@
 Needs the `gphoto2` command-line tool installed. Run:  python3 app.py
 Then open http://localhost:8050 and click "Check shutter count".
 """
-import json, re, shutil, subprocess, webbrowser
+import argparse, json, re, shutil, subprocess, webbrowser
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 PORT = 8050
+__version__ = "0.1.0"
 
 def run(*args):
     try:
@@ -71,7 +72,19 @@ class H(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(body))); self.end_headers(); self.wfile.write(body)
     def log_message(self, *a): pass
 
+def main():
+    p = argparse.ArgumentParser(description="Read a Canon camera's shutter count over USB (via gphoto2).")
+    p.add_argument("--port", type=int, default=PORT, help=f"port to listen on (default {PORT})")
+    p.add_argument("--no-browser", action="store_true", help="don't open a browser tab")
+    p.add_argument("--version", action="version", version=__version__)
+    a = p.parse_args()
+    print(f"Open http://localhost:{a.port}  (Ctrl+C to quit)")
+    if not a.no_browser:
+        webbrowser.open(f"http://localhost:{a.port}")
+    try:
+        HTTPServer(("127.0.0.1", a.port), H).serve_forever()
+    except KeyboardInterrupt:
+        pass
+
 if __name__ == "__main__":
-    print(f"Open http://localhost:{PORT}  (Ctrl+C to quit)")
-    webbrowser.open(f"http://localhost:{PORT}")
-    HTTPServer(("127.0.0.1", PORT), H).serve_forever()
+    main()
