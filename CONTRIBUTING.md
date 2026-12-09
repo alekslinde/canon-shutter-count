@@ -4,7 +4,7 @@ Thanks for helping! This is a small project; keep changes small and focused.
 
 ## Setup
 
-Python 3.8+ and (for real hardware testing) [`gphoto2`](http://gphoto.org/). No other dependencies.
+Python 3.10+ and (for real hardware testing) [`gphoto2`](http://gphoto.org/). No other dependencies.
 
 ```bash
 python3 app.py --no-browser      # run the app
