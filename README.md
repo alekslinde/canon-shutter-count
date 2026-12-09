@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/alekslinde/canon-shutter-count/actions/workflows/ci.yml/badge.svg)](https://github.com/alekslinde/canon-shutter-count/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-A tiny local web app that reads the shutter count of a USB-connected Canon EOS camera (developed for the Canon 50D) using [`gphoto2`](http://gphoto.org/).
+**[Website](https://alekslinde.github.io/canon-shutter-count/)** · A tiny local web app that reads the shutter count of a USB-connected Canon EOS camera (developed for the Canon 50D) using [`gphoto2`](http://gphoto.org/).
 
 Single file, Python standard library only. Runs on `127.0.0.1`; nothing leaves your machine.
 

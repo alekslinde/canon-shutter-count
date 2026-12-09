@@ -2,8 +2,33 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>canon-shutter-count — read a Canon's shutter count over USB</title>
-<meta name="description" content="A tiny, local, open-source web app that reads the shutter count of a USB-connected Canon EOS camera via gphoto2.">
+<title>Canon Shutter Count Checker (Canon 50D &amp; EOS) — free open-source USB tool</title>
+<meta name="description" content="Free open-source app to check the shutter count of a Canon EOS camera (Canon 50D and other bodies) over USB using gphoto2. Local, private, one Python file.">
+<meta name="keywords" content="canon shutter count, canon 50d shutter count, check shutter count, canon eos shutter actuations, gphoto2 shuttercounter, open source">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#0d1117">
+<link rel="canonical" href="https://alekslinde.github.io/canon-shutter-count/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230d1117'/%3E%3Ccircle cx='16' cy='17' r='8' fill='none' stroke='%2358a6ff' stroke-width='3'/%3E%3Ccircle cx='16' cy='17' r='3' fill='%2358a6ff'/%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="canon-shutter-count">
+<meta property="og:title" content="Canon Shutter Count Checker — free open-source USB tool">
+<meta property="og:description" content="Read the shutter count of a Canon EOS camera (built for the 50D) over USB. Local, private, no dependencies.">
+<meta property="og:url" content="https://alekslinde.github.io/canon-shutter-count/">
+<meta property="og:image" content="https://alekslinde.github.io/canon-shutter-count/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="canon-shutter-count: read your Canon's shutter count over USB">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Canon Shutter Count Checker — free open-source USB tool">
+<meta name="twitter:description" content="Read the shutter count of a Canon EOS camera (built for the 50D) over USB. Local, private, no dependencies.">
+<meta name="twitter:image" content="https://alekslinde.github.io/canon-shutter-count/og.png">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"SoftwareApplication","name":"canon-shutter-count","applicationCategory":"MultimediaApplication","operatingSystem":"macOS, Linux","description":"Open-source local web app that reads the shutter count of a USB-connected Canon EOS camera via gphoto2.","url":"https://alekslinde.github.io/canon-shutter-count/","codeRepository":"https://github.com/alekslinde/canon-shutter-count","license":"https://opensource.org/licenses/MIT","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},
+{"@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"How do I check the shutter count on a Canon 50D?","acceptedAnswer":{"@type":"Answer","text":"Install gphoto2, connect the camera by USB, run python3 app.py from canon-shutter-count and click Check shutter count. If the camera does not report a count over USB, use Magic Lantern, which supports the 50D, and read it from the Debug menu."}},
+{"@type":"Question","name":"What does 'Could not claim the USB device' mean?","acceptedAnswer":{"@type":"Answer","text":"Another program, such as macOS ptpcamerad, is holding the camera. Quit Image Capture or Photos, run killall PTPCamera ptpcamerad and try again immediately."}}
+]}]}
+</script>
 <style>
 :root{--bg:#0d1117;--panel:#161b22;--line:#30363d;--fg:#e6edf3;--mute:#8b949e;--acc:#58a6ff;--ok:#3fb950;--warn:#d29922;
 --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
@@ -57,7 +82,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
   </div>
 </div></nav>
 
-<header class="hero"><div class="wrap">
+<main><header class="hero"><div class="wrap">
   <span class="pill">open source · MIT · no dependencies</span>
   <h1>Read your Canon's <em>shutter count</em> over USB.</h1>
   <p class="lead">A tiny local web app. Plug in the camera, run one Python file, click a button. Built for the Canon EOS 50D; works with any Canon body that exposes the counter through gphoto2.</p>
@@ -73,7 +98,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
 </div></header>
 
 <section id="install"><div class="wrap">
-  <h2>Install &amp; run</h2>
+  <h2>How to check your Canon's shutter count</h2>
   <div class="term">
     <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span>&nbsp;terminal<button onclick="copy(this)">copy</button></div>
 <pre><span class="c"># 1. install gphoto2 (macOS / Debian-Ubuntu)</span>
@@ -94,7 +119,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
 </div></section>
 
 <section><div class="wrap">
-  <h2>Why it's built this way</h2>
+  <h2>Why this shutter count tool</h2>
   <div class="grid">
     <div class="card"><h3>Local &amp; private</h3><p>Listens on 127.0.0.1 only. Nothing is uploaded; your camera data never leaves your machine.</p></div>
     <div class="card"><h3>One file</h3><p>A single <code>app.py</code> using only the Python standard library. Read it in two minutes.</p></div>
@@ -105,7 +130,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
 </div></section>
 
 <section id="help"><div class="wrap">
-  <h2>Troubleshooting</h2>
+  <h2>Troubleshooting &amp; FAQ</h2>
   <div class="fix"><b>“Could not claim the USB device”</b>
     Another program owns the camera. On macOS quit Image Capture / Photos, run <code>killall PTPCamera ptpcamerad</code>, then click again right away. On Linux, unmount the camera in your file manager.</div>
   <div class="fix"><b>“Camera connected, but no shutter count”</b>
@@ -117,6 +142,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
   <p>The most useful contribution is a <a href="https://github.com/alekslinde/canon-shutter-count/issues/new/choose">camera report</a>: which body you tried, your OS, and whether it worked. Code contributions are welcome too — see <a href="https://github.com/alekslinde/canon-shutter-count/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a>.</p>
 </div></section>
 
+</main>
 <footer><div class="wrap">
   <span>MIT licensed · <a href="https://github.com/alekslinde/canon-shutter-count/blob/main/LICENSE">LICENSE</a></span>
   <span>Built on <a href="http://gphoto.org/">gphoto2</a></span>
