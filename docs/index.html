@@ -1,19 +1,130 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>canon-shutter-count</title>
-<style>body{font:16px/1.6 system-ui;max-width:680px;margin:6vh auto;padding:0 1rem}code,pre{background:#f1f1f1;padding:.15em .4em;border-radius:4px}pre{padding:1em;overflow:auto}</style>
-<h1>canon-shutter-count</h1>
-<p>A tiny local web app that reads the shutter count of a USB-connected Canon EOS camera (built for the Canon 50D) using <a href="http://gphoto2.org/">gphoto2</a>.</p>
-<p><em>This page is documentation only: reading a camera needs <code>gphoto2</code> on your own computer, so the app runs locally.</em></p>
-<h2>Quick start</h2>
-<pre>brew install gphoto2        # or: sudo apt install gphoto2
-git clone https://github.com/alekslinde/canon-shutter-count
-cd canon-shutter-count
-python3 app.py</pre>
-<p>Your browser opens at <code>http://localhost:8050</code>. Click <b>Check shutter count</b>.</p>
-<h2>Troubleshooting</h2>
-<ul>
-<li><b>Could not claim the USB device</b> (macOS): quit Image Capture/Photos, run <code>killall PTPCamera ptpcamerad</code>, click again at once.</li>
-<li><b>No count reported:</b> some bodies don't expose it over USB; try <a href="https://magiclantern.fm/">Magic Lantern</a> (supports the 50D).</li>
-</ul>
-<p><a href="https://github.com/alekslinde/canon-shutter-count">Source on GitHub</a> · MIT license</p>
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>canon-shutter-count — read a Canon's shutter count over USB</title>
+<meta name="description" content="A tiny, local, open-source web app that reads the shutter count of a USB-connected Canon EOS camera via gphoto2.">
+<style>
+:root{--bg:#0d1117;--panel:#161b22;--line:#30363d;--fg:#e6edf3;--mute:#8b949e;--acc:#58a6ff;--ok:#3fb950;--warn:#d29922;
+--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
+@media (prefers-color-scheme:light){:root{--bg:#fff;--panel:#f6f8fa;--line:#d0d7de;--fg:#1f2328;--mute:#59636e;--acc:#0969da;--ok:#1a7f37;--warn:#9a6700}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 var(--sans)}
+a{color:var(--acc);text-decoration:none}a:hover{text-decoration:underline}
+.wrap{max-width:860px;margin:0 auto;padding:0 20px}
+nav{border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:56px}
+.logo{font:600 15px var(--mono);color:var(--fg)}
+.logo b{color:var(--acc)}
+nav .links{display:flex;gap:20px;font-size:14px}
+.hero{padding:72px 0 40px}
+.pill{display:inline-block;font:12px var(--mono);color:var(--mute);border:1px solid var(--line);border-radius:99px;padding:3px 12px;margin-bottom:20px}
+h1{font-size:clamp(2rem,6vw,3.2rem);line-height:1.15;margin:0 0 16px;letter-spacing:-.02em}
+h1 em{font-style:normal;color:var(--acc)}
+.lead{font-size:1.15rem;color:var(--mute);max-width:60ch;margin:0 0 28px}
+.btns{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-block;padding:9px 18px;border-radius:6px;border:1px solid var(--line);font-weight:600;font-size:14px;color:var(--fg)}
+.btn.primary{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn:hover{text-decoration:none;filter:brightness(1.1)}
+.badges{margin-top:20px;display:flex;gap:8px;flex-wrap:wrap}.badges img{height:20px}
+section{padding:36px 0;border-top:1px solid var(--line)}
+h2{font-size:1.4rem;margin:0 0 16px;letter-spacing:-.01em}
+.term{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:16px 0}
+.term .bar{display:flex;align-items:center;gap:6px;padding:10px 14px;border-bottom:1px solid var(--line);font:12px var(--mono);color:var(--mute)}
+.dot{width:11px;height:11px;border-radius:50%;background:var(--line)}
+.term .bar button{margin-left:auto;background:none;border:1px solid var(--line);color:var(--mute);border-radius:5px;font:12px var(--mono);padding:2px 8px;cursor:pointer}
+.term .bar button:hover{color:var(--fg)}
+pre{margin:0;padding:16px;overflow:auto;font:14px/1.7 var(--mono)}
+.c{color:var(--mute)}.p{color:var(--ok)}
+code{font:.9em var(--mono);background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:1px 6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+.card h3{margin:0 0 6px;font-size:1rem}.card p{margin:0;color:var(--mute);font-size:.93rem}
+.preview{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:28px;text-align:center}
+.preview .n{font:700 3.4rem var(--mono);color:var(--acc);margin:4px 0}
+.preview small{color:var(--mute);font-family:var(--mono)}
+.fix{border-left:3px solid var(--warn);background:var(--panel);padding:12px 16px;border-radius:0 8px 8px 0;margin:12px 0;font-size:.95rem}
+.fix b{display:block;margin-bottom:2px}
+footer{border-top:1px solid var(--line);padding:28px 0;color:var(--mute);font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+</style>
+
+<nav><div class="wrap">
+  <a class="logo" href="#">canon<b>-</b>shutter<b>-</b>count</a>
+  <div class="links">
+    <a href="#install">Install</a><a href="#help">Troubleshooting</a>
+    <a href="https://github.com/alekslinde/canon-shutter-count">GitHub</a>
+  </div>
+</div></nav>
+
+<header class="hero"><div class="wrap">
+  <span class="pill">open source · MIT · no dependencies</span>
+  <h1>Read your Canon's <em>shutter count</em> over USB.</h1>
+  <p class="lead">A tiny local web app. Plug in the camera, run one Python file, click a button. Built for the Canon EOS 50D; works with any Canon body that exposes the counter through gphoto2.</p>
+  <div class="btns">
+    <a class="btn primary" href="#install">Get started</a>
+    <a class="btn" href="https://github.com/alekslinde/canon-shutter-count">View on GitHub</a>
+  </div>
+  <div class="badges">
+    <a href="https://github.com/alekslinde/canon-shutter-count/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/alekslinde/canon-shutter-count/actions/workflows/ci.yml/badge.svg"></a>
+    <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue.svg">
+    <img alt="Python 3.10+" src="https://img.shields.io/badge/python-3.10%2B-blue.svg">
+  </div>
+</div></header>
+
+<section id="install"><div class="wrap">
+  <h2>Install &amp; run</h2>
+  <div class="term">
+    <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span>&nbsp;terminal<button onclick="copy(this)">copy</button></div>
+<pre><span class="c"># 1. install gphoto2 (macOS / Debian-Ubuntu)</span>
+<span class="p">$</span> brew install gphoto2
+<span class="p">$</span> sudo apt install gphoto2
+
+<span class="c"># 2. get the app and run it</span>
+<span class="p">$</span> git clone https://github.com/alekslinde/canon-shutter-count
+<span class="p">$</span> cd canon-shutter-count
+<span class="p">$</span> python3 app.py</pre>
+  </div>
+  <p>Your browser opens at <code>http://localhost:8050</code>. Turn the camera on, connect the cable, and click <b>Check shutter count</b>.</p>
+  <div class="preview" aria-label="Example of the app's output">
+    <small>example output</small>
+    <div class="n">12,345</div>
+    <div>Canon EOS 50D</div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>Why it's built this way</h2>
+  <div class="grid">
+    <div class="card"><h3>Local &amp; private</h3><p>Listens on 127.0.0.1 only. Nothing is uploaded; your camera data never leaves your machine.</p></div>
+    <div class="card"><h3>One file</h3><p>A single <code>app.py</code> using only the Python standard library. Read it in two minutes.</p></div>
+    <div class="card"><h3>Honest errors</h3><p>Tells a blocked USB connection apart from a camera that simply doesn't report a count.</p></div>
+    <div class="card"><h3>Tested</h3><p>Unit tests fake gphoto2, so contributors need no camera. CI runs on every push.</p></div>
+  </div>
+  <p class="c" style="color:var(--mute);margin-top:18px">Why not run it right here on this page? Reading the camera needs gphoto2 on your own computer, and GitHub Pages only serves static files — so this site is documentation, and the app runs locally.</p>
+</div></section>
+
+<section id="help"><div class="wrap">
+  <h2>Troubleshooting</h2>
+  <div class="fix"><b>“Could not claim the USB device”</b>
+    Another program owns the camera. On macOS quit Image Capture / Photos, run <code>killall PTPCamera ptpcamerad</code>, then click again right away. On Linux, unmount the camera in your file manager.</div>
+  <div class="fix"><b>“Camera connected, but no shutter count”</b>
+    Some bodies don't expose the counter over USB. Try <a href="https://magiclantern.fm/">Magic Lantern</a> (supports the 50D) and read it from the Debug menu.</div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>Contribute</h2>
+  <p>The most useful contribution is a <a href="https://github.com/alekslinde/canon-shutter-count/issues/new/choose">camera report</a>: which body you tried, your OS, and whether it worked. Code contributions are welcome too — see <a href="https://github.com/alekslinde/canon-shutter-count/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a>.</p>
+</div></section>
+
+<footer><div class="wrap">
+  <span>MIT licensed · <a href="https://github.com/alekslinde/canon-shutter-count/blob/main/LICENSE">LICENSE</a></span>
+  <span>Built on <a href="http://gphoto.org/">gphoto2</a></span>
+</div></footer>
+
+<script>
+function copy(b){const t=b.closest('.term').querySelector('pre').innerText.split('\n')
+  .filter(l=>l.startsWith('$ ')).map(l=>l.slice(2)).join('\n');
+  navigator.clipboard.writeText(t).then(()=>{b.textContent='copied';setTimeout(()=>b.textContent='copy',1500)})}
+</script>
 </html>
